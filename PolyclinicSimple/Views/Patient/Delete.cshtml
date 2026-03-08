@@ -1,0 +1,41 @@
+﻿@model PolyclinicSimple.Models.Patient
+@{
+    ViewData["Title"] = "Удаление пациента";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle me-2"></i>Подтверждение удаления
+            </div>
+            <div class="card-body">
+                <h5 class="card-title mb-4">Вы уверены, что хотите удалить этого пациента?</h5>
+
+                <dl class="row">
+                    <dt class="col-sm-3">ФИО</dt>
+                    <dd class="col-sm-9">@Model.Name</dd>
+
+                    <dt class="col-sm-3">Дата рождения</dt>
+                    <dd class="col-sm-9">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+
+                    <dt class="col-sm-3">Телефон</dt>
+                    <dd class="col-sm-9">@(Model.Phone ?? "-")</dd>
+
+                    <dt class="col-sm-3">Адрес</dt>
+                    <dd class="col-sm-9">@(Model.Address ?? "-")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash me-2"></i>Удалить
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

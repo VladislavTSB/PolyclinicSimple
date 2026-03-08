@@ -1,0 +1,134 @@
+﻿@using PolyclinicSimple.Models  @* ИСПРАВЛЕНО: PolyclinicSimple вместо PolyclinicFinal *@
+@{
+    ViewData["Title"] = "AJAX Демо";
+    var doctors = ViewBag.Doctors as List<Doctor>;
+}
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-search me-2"></i>Поиск пациентов в реальном времени
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <input type="text" id="searchPatient" class="form-control form-control-lg"
+                           placeholder="Введите имя пациента...">
+                </div>
+                <div id="searchResults" class="mt-3">
+                    <div class="text-muted text-center">Начните вводить для поиска</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock me-2"></i>Проверка свободного времени
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Врач</label>
+                    <select id="doctorSelect" class="form-select">
+                        <option value="">-- Выберите врача --</option>
+                        @if (doctors != null)
+                        {
+                            foreach (var doctor in doctors)
+                            {
+                                <option value="@doctor.Id">@doctor.Name (@doctor.Specialization)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Дата</label>
+                    <input type="date" id="dateSelect" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")">
+                </div>
+                <div id="slotsContainer" class="mt-3">
+                    <label class="form-label">Доступное время</label>
+                    <div id="slotsList" class="d-flex flex-wrap gap-2"></div>
+                    <div id="slotsStatus" class="mt-2 text-muted"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Поиск пациентов
+        $('#searchPatient').on('input', function() {
+            var searchTerm = $(this).val();
+
+            if (searchTerm.length < 2) {
+                $('#searchResults').html('<div class="text-muted text-center">Введите минимум 2 символа</div>');
+                return;
+            }
+
+            $('#searchResults').html('<div class="text-center"><div class="spinner-border text-primary"></div></div>');
+
+            $.ajax({
+                url: '/Patient/Search',
+                type: 'GET',
+                data: { term: searchTerm },
+                success: function(data) {
+                    if (data.length === 0) {
+                        $('#searchResults').html('<div class="alert alert-info">Ничего не найдено</div>');
+                    } else {
+                        var html = '<div class="list-group">';
+                        $.each(data, function(i, patient) {
+                            html += '<div class="list-group-item">' +
+                                   '<h6 class="mb-1">' + patient.name + '</h6>' +
+                                   '<small class="text-muted">' + patient.phone + '</small>' +
+                                   '</div>';
+                        });
+                        html += '</div>';
+                        $('#searchResults').html(html);
+                    }
+                },
+                error: function() {
+                    $('#searchResults').html('<div class="alert alert-danger">Ошибка поиска</div>');
+                }
+            });
+        });
+
+        // Проверка свободного времени
+        $('#doctorSelect, #dateSelect').on('change', function() {
+            var doctorId = $('#doctorSelect').val();
+            var date = $('#dateSelect').val();
+
+            if (!doctorId || !date) {
+                $('#slotsList').empty();
+                $('#slotsStatus').html('<i class="bi bi-info-circle"></i> Выберите врача и дату');
+                return;
+            }
+
+            $('#slotsList').html('<div class="spinner-border text-primary"></div>');
+            $('#slotsStatus').empty();
+
+            $.ajax({
+                url: '/Doctor/GetAvailableSlots',
+                type: 'GET',
+                data: { doctorId: doctorId, date: date },
+                success: function(data) {
+                    if (data.length === 0) {
+                        $('#slotsList').empty();
+                        $('#slotsStatus').html('<i class="bi bi-exclamation-circle text-warning"></i> Нет свободного времени');
+                    } else {
+                        var html = '';
+                        $.each(data, function(i, time) {
+                            html += '<button class="btn btn-outline-primary">' + time + '</button>';
+                        });
+                        $('#slotsList').html(html);
+                        $('#slotsStatus').html('<i class="bi bi-check-circle text-success"></i> Доступно слотов: ' + data.length);
+                    }
+                },
+                error: function() {
+                    $('#slotsList').empty();
+                    $('#slotsStatus').html('<i class="bi bi-exclamation-triangle text-danger"></i> Ошибка загрузки');
+                }
+            });
+        });
+    </script>
+}

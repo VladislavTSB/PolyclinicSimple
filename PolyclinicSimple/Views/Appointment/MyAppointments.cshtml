@@ -1,0 +1,44 @@
+﻿@model IEnumerable<PolyclinicSimple.Models.AppointmentViewModel>
+@{
+    ViewData["Title"] = "Мои записи";
+}
+
+<h2 class="mb-4">Мои записи на прием</h2>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-primary">
+            <tr>
+                <th>Врач</th>
+                <th>Специализация</th>
+                <th>Дата</th>
+                <th>Время</th>
+                <th>Статус</th>
+                <th>Причина</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var appointment in Model)
+            {
+                <tr>
+                    <td>@appointment.DoctorName</td>
+                    <td>@appointment.DoctorSpecialization</td>
+                    <td>@appointment.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                    <td>@appointment.AppointmentTime.ToString(@"hh\:mm")</td>
+                    <td>
+                        <span class="badge bg-info">@appointment.Status</span>
+                    </td>
+                    <td>@(appointment.Reason ?? "-")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <p class="lead text-muted">У вас нет записей на прием</p>
+        <a asp-action="Create" class="btn btn-primary mt-3">Записаться на прием</a>
+    </div>
+}

@@ -1,0 +1,126 @@
+﻿@model PolyclinicSimple.Models.Appointment
+@{
+    ViewData["Title"] = "Запись на прием";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-calendar-plus me-2"></i>Новая запись на прием
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @if (ViewBag.IsPatient == true)
+                    {
+                        <input type="hidden" name="PatientId" value="@ViewBag.PatientId" />
+                        <div class="alert alert-info">
+                            <i class="bi bi-person-circle me-2"></i>Запись для текущего пациента
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="mb-3">
+                            <label class="form-label">Пациент</label>
+                            <select name="PatientId" class="form-select" required>
+                                <option value="">-- Выберите пациента --</option>
+                                @if (ViewBag.Patients != null)
+                                {
+                                    foreach (var patient in ViewBag.Patients)
+                                    {
+                                        <option value="@patient.Id">@patient.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label class="form-label">Врач</label>
+                        <select name="DoctorId" class="form-select" id="doctorSelect" required>
+                            <option value="">-- Выберите врача --</option>
+                            @if (ViewBag.Doctors != null)
+                            {
+                                foreach (var doctor in ViewBag.Doctors)
+                                {
+                                    <option value="@doctor.Id">@doctor.Name - @doctor.Specialization</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Дата</label>
+                        <input name="AppointmentDate" type="date" class="form-control" id="dateSelect"
+                               min="@DateTime.Today.ToString("yyyy-MM-dd")" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Время</label>
+                        <select name="time" class="form-select" id="timeSelect" required>
+                            <option value="">Сначала выберите врача и дату</option>
+                        </select>
+                        <small id="slotStatus" class="text-muted"></small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Причина</label>
+                        <textarea name="Reason" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Записаться
+                    </button>
+                    @if (User.IsInRole("patient"))
+                    {
+                        <a asp-action="MyAppointments" class="btn btn-secondary ms-2">
+                            <i class="bi bi-x-circle me-2"></i>Отмена
+                        </a>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#doctorSelect, #dateSelect').on('change', function() {
+                var doctorId = $('#doctorSelect').val();
+                var date = $('#dateSelect').val();
+
+                if (doctorId && date) {
+                    $('#timeSelect').html('<option value="">Загрузка...</option>');
+                    $('#slotStatus').text('Поиск свободного времени...');
+
+                    $.ajax({
+                        url: '/Doctor/GetAvailableSlots',
+                        type: 'GET',
+                        data: { doctorId: doctorId, date: date },
+                        success: function(data) {
+                            if (data.length === 0) {
+                                $('#timeSelect').html('<option value="">Нет свободного времени</option>');
+                                $('#slotStatus').text('❌ Нет свободных слотов');
+                            } else {
+                                var options = '<option value="">Выберите время</option>';
+                                $.each(data, function(i, time) {
+                                    options += '<option value="' + time + '">' + time + '</option>';
+                                });
+                                $('#timeSelect').html(options);
+                                $('#slotStatus').text('✅ Доступно слотов: ' + data.length);
+                            }
+                        },
+                        error: function() {
+                            $('#timeSelect').html('<option value="">Ошибка загрузки</option>');
+                            $('#slotStatus').text('❌ Ошибка загрузки');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

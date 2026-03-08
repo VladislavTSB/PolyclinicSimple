@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Главная";
+}
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <h1 class="text-center mb-4">Добро пожаловать, @User.Identity.Name!</h1>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card text-center p-4">
+                <i class="bi bi-person-badge text-primary" style="font-size: 3rem;"></i>
+                <h2 class="display-4">@ViewBag.DoctorsCount</h2>
+                <p class="lead">врачей</p>
+                <a asp-controller="Doctor" asp-action="Index" class="btn btn-primary">Подробнее</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-4">
+                <i class="bi bi-people text-success" style="font-size: 3rem;"></i>
+                <h2 class="display-4">@ViewBag.PatientsCount</h2>
+                <p class="lead">пациентов</p>
+                <a asp-controller="Patient" asp-action="Index" class="btn btn-success">Подробнее</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center p-4">
+                <i class="bi bi-calendar-check text-info" style="font-size: 3rem;"></i>
+                <h2 class="display-4">@ViewBag.AppointmentsCount</h2>
+                <p class="lead">записей</p>
+                <a asp-controller="Appointment" asp-action="Index" class="btn btn-info text-white">Подробнее</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center py-5">
+        <h1 class="display-4">Добро пожаловать в Поликлинику</h1>
+        <p class="lead">Для доступа к системе войдите или зарегистрируйтесь</p>
+        <a asp-controller="Account" asp-action="Login" class="btn btn-primary btn-lg mt-3">Войти</a>
+    </div>
+}

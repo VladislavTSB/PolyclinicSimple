@@ -1,0 +1,74 @@
+﻿@model PolyclinicSimple.Models.Prescription
+@{
+    ViewData["Title"] = "Редактирование рецепта";
+    var patients = ViewBag.Patients as List<PolyclinicSimple.Models.Patient>;
+    var diagnoses = ViewBag.Diagnoses as List<PolyclinicSimple.Models.Diagnosis>;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-pencil-square me-2"></i>Редактирование рецепта
+            </div>
+            <div class="card-body">
+                <form asp-action="Edit" method="post">
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Пациент</label>
+                        <select asp-for="PatientId" class="form-select" required>
+                            @if (patients != null)
+                            {
+                                foreach (var patient in patients)
+                                {
+                                    <option value="@patient.Id" selected="@(patient.Id == Model.PatientId ? true : false)">
+                                        @patient.Name
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Диагноз</label>
+                        <select asp-for="Diagnosis" class="form-select">
+                            @if (diagnoses != null)
+                            {
+                                foreach (var diagnosis in diagnoses)
+                                {
+                                    <option value="@diagnosis.Name" selected="@(diagnosis.Name == Model.Diagnosis ? true : false)">
+                                        @diagnosis.Code - @diagnosis.Name
+                                    </option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Medication" class="form-label">Лекарство</label>
+                        <input asp-for="Medication" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Dosage" class="form-label">Дозировка</label>
+                        <input asp-for="Dosage" class="form-control" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Instructions" class="form-label">Инструкции</label>
+                        <textarea asp-for="Instructions" class="form-control" rows="3"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Сохранить изменения
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

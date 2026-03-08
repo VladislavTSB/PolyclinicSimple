@@ -1,0 +1,71 @@
+﻿@model IEnumerable<PolyclinicSimple.Models.AppointmentViewModel>
+@{
+    ViewData["Title"] = "Записи на прием";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0" style="color: #667eea;">
+        <i class="bi bi-calendar-check me-2"></i>Все записи на прием
+    </h2>
+</div>
+
+<div class="card shadow border-0 rounded-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                    <tr>
+                        <th class="py-3 px-4">Пациент</th>
+                        <th class="py-3">Врач</th>
+                        <th class="py-3">Специализация</th>
+                        <th class="py-3">Дата</th>
+                        <th class="py-3">Время</th>
+                        <th class="py-3">Статус</th>
+                        <th class="py-3">Причина</th>
+                        @if (User.IsInRole("admin"))
+                        {
+                            <th class="py-3">Действия</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in Model)
+                    {
+                        <tr>
+                            <td class="px-4 py-3">@appointment.PatientName</td>
+                            <td class="py-3">@appointment.DoctorName</td>
+                            <td class="py-3">@appointment.DoctorSpecialization</td>
+                            <td class="py-3">@appointment.AppointmentDate.ToString("dd.MM.yyyy")</td>
+                            <td class="py-3">@appointment.AppointmentTime.ToString(@"hh\:mm")</td>
+                            <td class="py-3">
+                                <span class="badge @(appointment.Status == "Запланирован" ? "badge-scheduled" : "badge-confirmed")">
+                                    @appointment.Status
+                                </span>
+                            </td>
+                            <td class="py-3">@(appointment.Reason ?? "-")</td>
+                            @if (User.IsInRole("admin"))
+                            {
+                                <td class="py-3">
+                                    <a asp-action="Edit" asp-route-id="@appointment.Id" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@appointment.Id" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-calendar-x fs-1 text-muted mb-3"></i>
+        <h4 class="text-muted">Нет записей на прием</h4>
+    </div>
+}

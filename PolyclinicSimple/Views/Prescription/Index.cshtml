@@ -1,0 +1,77 @@
+﻿@model IEnumerable<PolyclinicSimple.Models.PrescriptionViewModel>
+@{
+    ViewData["Title"] = "Все рецепты";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="m-0" style="color: #667eea;">
+        <i class="bi bi-file-medical me-2"></i>Все рецепты
+    </h2>
+    @if (User.IsInRole("doctor"))
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>Выписать рецепт
+        </a>
+    }
+</div>
+
+<div class="card shadow border-0 rounded-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                    <tr>
+                        <th class="py-3 px-4">Пациент</th>
+                        <th class="py-3">Врач</th>
+                        <th class="py-3">Диагноз</th>
+                        <th class="py-3">Лекарство</th>
+                        <th class="py-3">Дозировка</th>
+                        <th class="py-3">Инструкции</th>
+                        @if (User.IsInRole("admin"))
+                        {
+                            <th class="py-3">Действия</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var prescription in Model)
+                    {
+                        <tr>
+                            <td class="px-4 py-3">@prescription.PatientName</td>
+                            <td class="py-3">@prescription.DoctorName</td>
+                            <td class="py-3">@(prescription.Diagnosis ?? "-")</td>
+                            <td class="py-3"><strong>@prescription.Medication</strong></td>
+                            <td class="py-3">@(prescription.Dosage ?? "-")</td>
+                            <td class="py-3">@(prescription.Instructions ?? "-")</td>
+                            @if (User.IsInRole("admin"))
+                            {
+                                <td class="py-3">
+                                    <a asp-action="Edit" asp-route-id="@prescription.Id" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="Delete" asp-route-id="@prescription.Id" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-file-medical fs-1 text-muted mb-3"></i>
+        <h4 class="text-muted">Нет выписанных рецептов</h4>
+        @if (User.IsInRole("doctor"))
+        {
+            <a asp-action="Create" class="btn btn-primary mt-3">
+                <i class="bi bi-plus-circle me-2"></i>Выписать первый рецепт
+            </a>
+        }
+    </div>
+}

@@ -1,0 +1,48 @@
+﻿@model IEnumerable<PolyclinicSimple.Models.PrescriptionViewModel>
+@{
+    ViewData["Title"] = "Мои рецепты";
+}
+
+<div class="container py-4">
+    <h2 class="mb-4" style="color: #667eea;">
+        <i class="bi bi-file-medical me-2"></i>Мои рецепты
+    </h2>
+
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead style="background: linear-gradient(135deg, #667eea, #764ba2); color: white;">
+                        <tr>
+                            <th class="py-3 px-4">Врач</th>
+                            <th class="py-3">Диагноз</th>
+                            <th class="py-3">Лекарство</th>
+                            <th class="py-3">Дозировка</th>
+                            <th class="py-3">Инструкции</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var prescription in Model)
+                        {
+                            <tr>
+                                <td class="px-4 py-3">@prescription.DoctorName</td>
+                                <td class="py-3">@(prescription.Diagnosis ?? "-")</td>
+                                <td class="py-3"><strong>@prescription.Medication</strong></td>
+                                <td class="py-3">@(prescription.Dosage ?? "-")</td>
+                                <td class="py-3">@(prescription.Instructions ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-file-medical fs-1 text-muted mb-3"></i>
+            <h4 class="text-muted">У вас нет рецептов</h4>
+        </div>
+    }
+</div>

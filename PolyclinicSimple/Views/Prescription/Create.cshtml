@@ -1,0 +1,71 @@
+﻿@model PolyclinicSimple.Models.Prescription
+@{
+    ViewData["Title"] = "Выписать рецепт";
+    var patients = ViewBag.Patients as List<PolyclinicSimple.Models.Patient>;
+    var diagnoses = ViewBag.Diagnoses as List<PolyclinicSimple.Models.Diagnosis>;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-file-medical me-2"></i>Выписать новый рецепт
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Пациент</label>
+                        <select name="PatientId" class="form-select" required>
+                            <option value="">-- Выберите пациента --</option>
+                            @if (patients != null)
+                            {
+                                foreach (var patient in patients)
+                                {
+                                    <option value="@patient.Id">@patient.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Диагноз</label>
+                        <select name="Diagnosis" class="form-select" required>
+                            <option value="">-- Выберите диагноз --</option>
+                            @if (diagnoses != null)
+                            {
+                                foreach (var diagnosis in diagnoses)
+                                {
+                                    <option value="@diagnosis.Name">@diagnosis.Code - @diagnosis.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Лекарство</label>
+                        <input name="Medication" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Дозировка</label>
+                        <input name="Dosage" class="form-control" placeholder="например: 500 мг, 2 раза в день" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Инструкции</label>
+                        <textarea name="Instructions" class="form-control" rows="3" placeholder="например: принимать после еды, запивать водой..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-2"></i>Выписать рецепт
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary ms-2">
+                        <i class="bi bi-x-circle me-2"></i>Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
